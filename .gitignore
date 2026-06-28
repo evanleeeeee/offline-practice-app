@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Data
+data/
+*.db
+
+# IDE
+.vscode/
+.idea/
+
+# Build（开发机构建后，backend/static 应随分发包一起复制到其他电脑）
+# backend/static/
+
+# 便携式 Python 运行时（自动下载，勿提交）
+runtime/
+
+# 本地工具（便携 Git 等，勿提交）
+.tools/
+
+# OS
+.DS_Store
+Thumbs.db

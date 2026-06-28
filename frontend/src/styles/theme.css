@@ -1,0 +1,128 @@
+/* 本地刷题 — design tokens (calm study / Linear-inspired) */
+:root {
+  --app-bg: #f4f6f8;
+  --app-surface: #ffffff;
+  --app-sidebar: #fafbfc;
+  --app-sidebar-border: #e6e9ef;
+  --app-text: #14181f;
+  --app-text-secondary: #5a6270;
+  --app-text-muted: #8b93a1;
+  --app-accent: #0d9488;
+  --app-accent-hover: #0f766e;
+  --app-accent-soft: rgba(13, 148, 136, 0.1);
+  --app-accent-muted: rgba(13, 148, 136, 0.06);
+  --app-border: #e8ebf0;
+  --app-radius: 12px;
+  --app-radius-sm: 8px;
+  --app-shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.04), 0 4px 12px rgba(20, 24, 31, 0.04);
+  --app-shadow-md: 0 4px 6px rgba(20, 24, 31, 0.04), 0 12px 28px rgba(20, 24, 31, 0.08);
+  --app-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable", "Segoe UI",
+    "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --app-font-mono: ui-monospace, "Cascadia Code", "Consolas", monospace;
+  --app-transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Element Plus theme override */
+  --el-color-primary: #0d9488;
+  --el-color-primary-light-3: #5eead4;
+  --el-color-primary-light-5: #99f6e4;
+  --el-color-primary-light-7: #ccfbf1;
+  --el-color-primary-light-8: #e6fffa;
+  --el-color-primary-light-9: #f0fdfa;
+  --el-color-primary-dark-2: #0f766e;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-font-family: var(--app-font);
+  --el-bg-color: var(--app-surface);
+  --el-bg-color-page: var(--app-bg);
+  --el-text-color-primary: var(--app-text);
+  --el-text-color-regular: var(--app-text-secondary);
+  --el-border-color: var(--app-border);
+  --el-border-color-light: #eef0f4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  font-family: var(--app-font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--app-text);
+  background: var(--app-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Cards & surfaces */
+.el-card {
+  border-radius: var(--app-radius) !important;
+  border: 1px solid var(--app-border) !important;
+  box-shadow: var(--app-shadow-sm) !important;
+  transition: box-shadow var(--app-transition), transform var(--app-transition);
+}
+
+.el-card:hover {
+  box-shadow: var(--app-shadow-md) !important;
+}
+
+.el-card__body {
+  padding: 20px !important;
+}
+
+/* Tables */
+.el-table {
+  --el-table-border-color: var(--app-border);
+  --el-table-header-bg-color: #f8f9fb;
+  border-radius: var(--app-radius-sm);
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+}
+
+/* Buttons */
+.el-button {
+  font-weight: 500;
+  transition: all var(--app-transition);
+}
+
+/* Page panel wrapper used across views */
+.page-panel {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow-sm);
+  padding: 24px;
+}
+
+.page-intro {
+  margin-bottom: 20px;
+}
+
+.page-intro h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--app-text);
+  letter-spacing: -0.01em;
+}
+
+.page-intro p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--app-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

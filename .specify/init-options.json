@@ -1,0 +1,8 @@
+{
+  "ai": "cursor-agent",
+  "ai_skills": true,
+  "context_file": ".cursor/rules/specify-rules.mdc",
+  "feature_numbering": "sequential",
+  "script": "ps",
+  "specify_version": "0.11.9-manual"
+}

@@ -1,0 +1,16 @@
+---
+description: Spec Kit 项目上下文与活动 feature 指针
+alwaysApply: true
+---
+
+<!-- SPECKIT START -->
+For additional context about technologies to be used, project structure,
+shell commands, and other important information, read the current plan
+at specs/001-question-bank-config/plan.md
+
+Also read:
+- `.specify/memory/constitution.md` — 项目治理原则
+- `specs/001-question-bank-config/spec.md` — 当前 feature 规格
+- `docs/PRD.md` — 产品需求总览
+- `README.md` — 启动与打包说明
+<!-- SPECKIT END -->

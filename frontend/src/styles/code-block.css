@@ -1,0 +1,148 @@
+/* TipTap 代码块：标题栏 + 行号 + 语法高亮 */
+
+.code-block-outer {
+  margin: 10px 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #334155;
+  background: #1e293b;
+}
+
+.code-block-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: #0f172a;
+  border-bottom: 1px solid #334155;
+  user-select: none;
+}
+
+.code-block-title {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.code-block-title:focus {
+  border-color: #0d9488;
+}
+
+.code-block-title:disabled {
+  background: transparent;
+  border-color: transparent;
+  color: #94a3b8;
+  padding-left: 0;
+}
+
+.code-block-title::placeholder {
+  color: #64748b;
+}
+
+.code-block-lang {
+  flex-shrink: 0;
+  padding: 4px 28px 4px 10px;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 12px;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+
+.code-block-lang:focus {
+  border-color: #0d9488;
+}
+
+.code-block-lang-readonly {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #1e293b;
+  color: #94a3b8;
+  font-size: 12px;
+  border: 1px solid #334155;
+}
+
+.code-block-wrap {
+  display: flex;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: #1e293b;
+}
+
+.code-block-ln {
+  flex-shrink: 0;
+  min-width: 2.5em;
+  padding: 12px 10px 12px 12px;
+  text-align: right;
+  user-select: none;
+  color: #64748b;
+  background: #0f172a;
+  border-right: 1px solid #334155;
+  white-space: pre;
+}
+
+.code-block-pre {
+  flex: 1;
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.code-block-pre code {
+  display: block;
+  min-height: 1.55em;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: #e2e8f0;
+  background: transparent;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.code-block-wrap .hljs {
+  background: transparent;
+  padding: 0;
+  color: #e2e8f0;
+}
+
+.ProseMirror .code-block-outer {
+  position: relative;
+}
+
+.ProseMirror .code-block-outer.ProseMirror-selectednode {
+  outline: 2px solid rgba(13, 148, 136, 0.45);
+  outline-offset: 1px;
+}
+
+.rtv-readonly .code-block-outer {
+  margin: 8px 0;
+}
+
+/* 代码块内关闭拼写检查波浪线 */
+.ProseMirror .code-block-outer ::spelling-error,
+.ProseMirror .code-block-outer ::grammar-error {
+  text-decoration: none !important;
+  background: none !important;
+}

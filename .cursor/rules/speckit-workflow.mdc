@@ -1,0 +1,65 @@
+---
+description: Spec Kit 规格驱动开发流程（本地刷题软件）
+alwaysApply: true
+---
+
+# Spec-Driven Development 工作流
+
+本项目已配置 [GitHub Spec Kit](https://github.com/github/spec-kit)。**所有新功能开发 MUST 按下列顺序进行**，不要直接大规模写代码。
+
+## 命令速查（Cursor Skills）
+
+在 Agent 对话中输入以下斜杠命令（对应 `.cursor/skills/speckit-*/SKILL.md`）：
+
+| 阶段 | 命令 | 产出 |
+|------|------|------|
+| 0. 原则 | `/speckit-constitution` | `.specify/memory/constitution.md` |
+| 1. 规格 | `/speckit-specify <功能描述>` | `specs/NNN-feature/spec.md` |
+| 2. 澄清 | `/speckit-clarify` | spec 中 Clarifications 章节 |
+| 3. 方案 | `/speckit-plan` | `plan.md`, `data-model.md`, `research.md` 等 |
+| 4. 任务 | `/speckit-tasks` | `tasks.md` |
+| 5. 分析 | `/speckit-analyze` | 一致性报告（implement 前可选） |
+| 6. 实现 | `/speckit-implement` | 按 tasks 改代码 |
+| 7. 收敛 | `/speckit-converge` | 补全剩余任务（可选） |
+
+辅助：`/speckit-checklist`（质量清单）、`/speckit-taskstoissues`（转 GitHub Issue，需 gh）。
+
+## 目录约定
+
+```
+.specify/
+  memory/constitution.md   # 项目宪法（已初始化）
+  templates/             # spec/plan/tasks 模板
+  scripts/powershell/    # 功能目录创建等脚本
+specs/
+  000-local-quiz-app/    # 棕地基线（已有 PRD 映射）
+  NNN-new-feature/       # 每个新功能一个目录
+docs/PRD/                # 产品级 PRD（参考，非单次 feature spec）
+```
+
+## 棕地项目规则
+
+- **基线 feature**：`specs/000-local-quiz-app/` 对应当前已实现/规划中的 MVP；新功能请新建 `specs/001-xxx/` 等目录。
+- **不要重复造 PRD**：`docs/PRD/` 保留产品全貌；`specs/` 只描述**本次迭代**的范围与验收。
+- **技术栈固定**：FastAPI + SQLite + Vue 3 + Element Plus；plan 阶段默认沿用，除非 constitution 允许变更。
+- **UI**：前端改动参考 skill `design-taste-frontend`。
+- **语言**：用户界面与文档使用中文。
+
+## Implement 阶段约束
+
+1. 先读 `tasks.md`，按依赖顺序执行；标记 `[P]` 的可并行。
+2. 每完成一个用户故事阶段，手动验证该故事 Independent Test。
+3. 不提交 git commit，除非用户明确要求。
+4. 构建前端后需运行 `build.bat` 才会更新 `backend/static/`。
+
+## 升级 Spec Kit CLI（可选）
+
+本机 Python 3.10 无法安装官方 `specify-cli`（需 3.11+）。基础设施已手动对齐 v0.11.9。
+若安装 Python 3.11+ 与 [uv](https://docs.astral.sh/uv/)，可执行：
+
+```powershell
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v0.11.9
+specify integration upgrade cursor-agent --force
+```
+
+重新生成 skills：`python scripts/setup-speckit-skills.py`

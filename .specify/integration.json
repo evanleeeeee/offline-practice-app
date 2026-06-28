@@ -1,0 +1,13 @@
+{
+  "default_integration": "cursor-agent",
+  "installed_integrations": [
+    "cursor-agent"
+  ],
+  "integration": "cursor-agent",
+  "integration_settings": {
+    "cursor-agent": {
+      "skills": true
+    }
+  },
+  "integration_state_schema": 1
+}
