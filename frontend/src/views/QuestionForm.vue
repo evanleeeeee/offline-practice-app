@@ -32,7 +32,7 @@
       <el-form-item label="题干" required class="qform-stem">
         <RichTextEditor
           v-model="form.stem"
-          placeholder="输入题干，填空题可点击「插入填空」"
+          placeholder="输入题干，填空题可点击「插入填空」（代码块内同样支持）"
           :enable-fill-blank="form.type === 'fill'"
           class="qform-rte"
           @fill-blanks-change="onFillBlanksChange"
@@ -43,7 +43,22 @@
         <div class="opt-list">
           <div v-for="(opt, i) in form.options" :key="i" class="opt-row">
             <el-input v-model="opt.label" class="opt-label-input" />
-            <RichTextEditor v-model="opt.content" placeholder="选项内容" class="opt-editor qform-rte" />
+            <div class="opt-editor-wrap">
+              <RichTextEditor v-model="opt.content" placeholder="选项内容" class="opt-editor qform-rte" />
+              <div v-if="form.options.length > 2" class="opt-remove-wrap">
+                <el-button
+                  class="opt-remove"
+                  type="danger"
+                  text
+                  circle
+                  size="small"
+                  title="删除此选项"
+                  @click="form.options.splice(i, 1)"
+                >
+                  <el-icon><Delete /></el-icon>
+                </el-button>
+              </div>
+            </div>
             <div class="opt-actions">
               <el-checkbox
                 :model-value="opt.is_correct"
@@ -51,18 +66,6 @@
               >
                 正确
               </el-checkbox>
-              <el-button
-                v-if="form.options.length > 2"
-                class="opt-remove"
-                type="danger"
-                plain
-                circle
-                size="small"
-                title="删除此选项"
-                @click="form.options.splice(i, 1)"
-              >
-                <el-icon><Close /></el-icon>
-              </el-button>
             </div>
           </div>
         </div>
@@ -111,7 +114,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { createQuestion, getCategories, getQuestion, getSubjects, updateQuestion } from '@/api'
-import { Close } from '@element-plus/icons-vue'
+import { Delete } from '@element-plus/icons-vue'
 import RichTextEditor from '@/components/RichTextEditor.vue'
 import FillAnswerFields from '@/components/FillAnswerFields.vue'
 import {
@@ -439,18 +442,32 @@ onMounted(async () => {
   padding: 0 4px;
 }
 
+.opt-editor-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 6px;
+}
+
 .opt-editor {
   flex: 1;
   min-width: 0;
 }
 
+.opt-remove-wrap {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 8px;
+}
+
 .opt-actions {
   flex-shrink: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding-top: 4px;
+  align-items: flex-start;
+  padding-top: 36px;
 }
 
 .opt-remove {

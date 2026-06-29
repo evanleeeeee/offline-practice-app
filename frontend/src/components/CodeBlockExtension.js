@@ -1,13 +1,16 @@
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
 import { createLowlight, common } from 'lowlight'
 import { CODE_BLOCK_LANGUAGES, DEFAULT_CODE_LANGUAGE } from '@/utils/codeBlockLanguages.js'
+import { CodeBlockLowlightPlugin } from '@/components/CodeBlockLowlightPlugin.js'
+import { codeBlockSegmentsFromPmNode, lineCountFromSegments } from '@/utils/codeBlockHighlight.js'
 
 export const lowlight = createLowlight(common)
 
 const LANGUAGE_CLASS_PREFIX = 'language-'
 
-function updateGutter(gutter, text) {
-  const lineCount = Math.max(1, text.split('\n').length)
+function updateGutter(gutter, node) {
+  const segments = codeBlockSegmentsFromPmNode(node)
+  const lineCount = lineCountFromSegments(segments)
   gutter.textContent = Array.from({ length: lineCount }, (_, i) => String(i + 1)).join('\n')
 }
 
@@ -68,6 +71,8 @@ function syncHeader(header, node, editable) {
 }
 
 export const CodeBlockEnhanced = CodeBlockLowlight.extend({
+  content: '(text | fillBlank)*',
+
   addOptions() {
     return {
       ...this.parent?.(),
@@ -137,7 +142,7 @@ export const CodeBlockEnhanced = CodeBlockLowlight.extend({
       wrapper.appendChild(pre)
       outer.appendChild(header)
       outer.appendChild(wrapper)
-      updateGutter(gutter, node.textContent)
+      updateGutter(gutter, node)
 
       const patchAttrs = (partial) => {
         const pos = typeof getPos === 'function' ? getPos() : undefined
@@ -177,7 +182,7 @@ export const CodeBlockEnhanced = CodeBlockLowlight.extend({
         update(updatedNode) {
           if (updatedNode.type.name !== 'codeBlock') return false
           applyLanguageClass(code, updatedNode.attrs.language || DEFAULT_CODE_LANGUAGE)
-          updateGutter(gutter, updatedNode.textContent)
+          updateGutter(gutter, updatedNode)
           syncHeader(header, updatedNode, editor.isEditable)
           return true
         },
@@ -186,6 +191,17 @@ export const CodeBlockEnhanced = CodeBlockLowlight.extend({
         },
       }
     }
+  },
+
+  addProseMirrorPlugins() {
+    return [
+      ...(this.parent?.() || []).filter((plugin) => plugin.spec.key?.key !== 'lowlight'),
+      CodeBlockLowlightPlugin({
+        name: this.name,
+        lowlight: this.options.lowlight,
+        defaultLanguage: this.options.defaultLanguage,
+      }),
+    ]
   },
 
   addCommands() {

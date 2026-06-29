@@ -50,3 +50,7 @@ export const getWrongBook = (params) => api.get('/wrong-book', { params })
 export const markMastered = (id) => api.post(`/wrong-book/${id}/master`)
 
 export const getStatistics = () => api.get('/statistics')
+
+export const getAiSettings = () => api.get('/settings/ai')
+export const updateAiSettings = (data) => api.put('/settings/ai', data)
+export const testAiSettings = () => api.post('/settings/ai/test')

@@ -49,7 +49,16 @@ export function extractPlainText(docOrJson) {
     if (node.type === 'fillBlank') parts.push('____')
     if (node.type === 'mathInline' && node.attrs?.latex) parts.push(node.attrs.latex)
     if (node.type === 'image') parts.push('[图片]')
-    if (node.type === 'codeBlock') parts.push('[代码]')
+    if (node.type === 'codeBlock') {
+      const inner = (node.content || [])
+        .map((c) => {
+          if (c.type === 'text') return c.text || ''
+          if (c.type === 'fillBlank') return '____'
+          return ''
+        })
+        .join('')
+      parts.push(inner || '[代码]')
+    }
   })
   return parts.join('').trim()
 }
@@ -106,11 +115,17 @@ function renderStemPreview(stored, renderMath) {
           const t = inline(node.content)
           return t ? `<span class="sp-line">${t}</span>` : ''
         }
-        if (node.type === 'codeBlock') {
-          const code = node.content?.map((c) => c.text || '').join('') || ''
-          const snippet = code.length > 48 ? `${code.slice(0, 48)}…` : code
-          return `<code class="sp-code">${escapeHtml(snippet) || '[代码]'}</code>`
-        }
+    if (node.type === 'codeBlock') {
+      const code = (node.content || [])
+        .map((c) => {
+          if (c.type === 'text') return c.text || ''
+          if (c.type === 'fillBlank') return '____'
+          return ''
+        })
+        .join('')
+      const snippet = code.length > 48 ? `${code.slice(0, 48)}…` : code
+      return `<code class="sp-code">${escapeHtml(snippet) || '[代码]'}</code>`
+    }
         if (node.type === 'bulletList' || node.type === 'orderedList') {
           return block(node.content)
         }

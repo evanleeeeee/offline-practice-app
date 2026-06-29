@@ -2,13 +2,25 @@
   <div v-if="interactive && hasBlanks" class="rtv">
     <template v-for="(chunk, i) in chunks" :key="i">
       <span v-if="chunk.kind === 'text'" class="rtv-text">{{ chunk.text }}</span>
-      <input
+      <span
         v-else-if="chunk.kind === 'blank'"
-        class="rtv-blank-input"
-        :value="blankValues[chunk.id] || ''"
+        class="rtv-blank-wrap"
+      >
+        <span class="rtv-blank-sizer" aria-hidden="true">{{ blankSizerText(chunk) }}</span>
+        <input
+          class="rtv-blank-input"
+          :value="blankValues[chunk.id] || ''"
+          :disabled="disabled"
+          :placeholder="`空${chunk.index}`"
+          @input="onBlankInput(chunk.id, $event.target.value)"
+        />
+      </span>
+      <InteractiveCodeBlock
+        v-else-if="chunk.kind === 'code'"
+        :block="chunk.block"
+        :blank-values="blankValues"
         :disabled="disabled"
-        :placeholder="`空${chunk.index}`"
-        @input="onBlankInput(chunk.id, $event.target.value)"
+        @blank-input="onBlankInput"
       />
     </template>
   </div>
@@ -21,6 +33,7 @@ import { computed, onBeforeUnmount, watch } from 'vue'
 import { useEditor, EditorContent } from '@tiptap/vue-3'
 import { collectFillBlankNodes, extractPlainText, isTiptapJson, parseDoc } from '@/utils/tiptap'
 import { buildTiptapExtensions } from '@/utils/tiptapExtensions'
+import InteractiveCodeBlock from '@/components/InteractiveCodeBlock.vue'
 
 const props = defineProps({
   content: { type: String, default: '' },
@@ -65,9 +78,19 @@ const chunks = computed(() => {
     }
   }
   for (const block of doc.content || []) {
-    if (block.type === 'paragraph') walkInline(block.content)
-    else if (block.type === 'codeBlock') out.push({ kind: 'text', text: block.content?.[0]?.text || '' })
-    else if (block.content) walkInline(block.content)
+    if (block.type === 'paragraph') {
+      walkInline(block.content)
+    } else if (block.type === 'codeBlock') {
+      const hasCodeBlanks = (block.content || []).some((n) => n.type === 'fillBlank')
+      if (hasCodeBlanks) {
+        out.push({ kind: 'code', block })
+      } else {
+        const text = (block.content || []).map((c) => c.text || '').join('')
+        out.push({ kind: 'text', text })
+      }
+    } else if (block.content) {
+      walkInline(block.content)
+    }
     out.push({ kind: 'text', text: '\n' })
   }
   if (out.length && out[out.length - 1].text === '\n') out.pop()
@@ -82,6 +105,11 @@ const editor = useEditor({
 
 function onBlankInput(id, val) {
   emit('update:modelValue', JSON.stringify({ ...blankValues.value, [id]: val }))
+}
+
+function blankSizerText(chunk) {
+  const value = blankValues.value[chunk.id] || ''
+  return value || `空${chunk.index}`
 }
 
 watch(
@@ -133,21 +161,52 @@ onBeforeUnmount(() => editor.value?.destroy())
   font-weight: 600;
   border: 1px dashed #0d9488;
 }
+.rtv-readonly :deep(.code-block-pre .fill-blank-tag) {
+  padding: 0 6px;
+  margin: 0 1px;
+  border-radius: 4px;
+  font-size: 12px;
+  background: rgba(45, 212, 191, 0.15);
+  color: #5eead4;
+  border: 1px dashed #2dd4bf;
+}
 .rtv-readonly :deep(.math-inline) {
   display: inline-block;
   padding: 0 4px;
   vertical-align: middle;
 }
-.rtv-blank-input {
-  display: inline-block;
-  min-width: 80px;
-  max-width: 200px;
+.rtv-blank-wrap {
+  display: inline-grid;
+  vertical-align: baseline;
   margin: 0 4px;
+  max-width: 100%;
+}
+.rtv-blank-sizer,
+.rtv-blank-input {
+  grid-area: 1 / 1;
+  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
   padding: 4px 8px;
+  border-bottom: 2px solid var(--app-accent, #0d9488);
+  border-radius: 4px 4px 0 0;
+  box-sizing: border-box;
+  min-width: 80px;
+}
+.rtv-blank-sizer {
+  visibility: hidden;
+  white-space: pre;
+  border-color: transparent;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+.rtv-blank-input {
+  width: 100%;
+  margin: 0;
   border: none;
   border-bottom: 2px solid var(--app-accent, #0d9488);
   background: rgba(13, 148, 136, 0.06);
-  border-radius: 4px 4px 0 0;
-  font-size: inherit;
+  field-sizing: content;
 }
 </style>

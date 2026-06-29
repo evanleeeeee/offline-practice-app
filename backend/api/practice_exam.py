@@ -51,14 +51,17 @@ def practice_start(data: PracticeStartRequest, db: Session = Depends(get_db)):
 @router.post("/api/practice/{session_id}/answer", response_model=PracticeResultOut)
 def practice_answer(session_id: int, data: PracticeAnswerRequest, db: Session = Depends(get_db)):
     try:
-        is_correct, question = submit_practice_answer(db, session_id, data.question_id, data.user_answer)
+        graded, question = submit_practice_answer(db, session_id, data.question_id, data.user_answer)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
     session = db.get(PracticeSession, session_id)
     return PracticeResultOut(
-        is_correct=is_correct,
+        is_correct=graded.is_correct,
         correct_answer=question.answer,
         analysis=question.analysis,
+        graded_by=graded.graded_by,
+        ai_feedback=graded.ai_feedback,
+        ai_score=graded.ai_score,
         session=PracticeSessionOut(
             id=session.id,
             mode=session.mode,

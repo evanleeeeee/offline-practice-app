@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend.api import attachments, import_export, practice_exam, questions, statistics, subjects, wrong_book
+from backend.api import attachments, import_export, practice_exam, questions, settings, statistics, subjects, wrong_book
 from backend.config import STATIC_DIR
 from backend.database import init_db
 from backend.services.seed import seed_default_subjects
@@ -42,6 +42,7 @@ app.include_router(import_export.router)
 app.include_router(practice_exam.router)
 app.include_router(wrong_book.router)
 app.include_router(statistics.router)
+app.include_router(settings.router)
 
 
 @app.get("/api/health")

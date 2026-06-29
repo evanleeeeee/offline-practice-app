@@ -14,6 +14,13 @@ export const MathInline = Node.create({
   inline: true,
   group: 'inline',
   atom: true,
+  selectable: true,
+
+  addOptions() {
+    return {
+      onEdit: null,
+    }
+  },
 
   addAttributes() {
     return {
@@ -38,11 +45,32 @@ export const MathInline = Node.create({
   },
 
   addNodeView() {
-    return ({ node }) => {
+    return ({ node, editor, getPos }) => {
+      const onEdit = this.options.onEdit
       const dom = document.createElement('span')
       dom.className = 'math-inline'
       dom.dataset.latex = node.attrs.latex
+      dom.title = editor.isEditable && onEdit ? '点击编辑公式' : ''
       dom.innerHTML = renderLatex(node.attrs.latex)
+
+      dom.addEventListener('click', async (e) => {
+        if (!editor.isEditable || !onEdit) return
+        e.preventDefault()
+        e.stopPropagation()
+        const pos = getPos()
+        if (typeof pos !== 'number') return
+        const current = editor.state.doc.nodeAt(pos)
+        if (!current || current.type.name !== 'mathInline') return
+        const newLatex = await onEdit(current.attrs.latex || '')
+        if (!newLatex) return
+        editor
+          .chain()
+          .focus()
+          .setNodeSelection(pos)
+          .updateAttributes('mathInline', { latex: newLatex })
+          .run()
+      })
+
       return {
         dom,
         update(updatedNode) {

@@ -55,6 +55,7 @@ def init_db():
         practice,
         question,
         subject,
+        system_settings,
         tag,
         wrong_book,
     )

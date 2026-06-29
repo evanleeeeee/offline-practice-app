@@ -58,6 +58,15 @@
     </div>
 
     <div v-if="showResult" class="result">
+      <p v-if="gradedBy === 'ai'" class="ai-grade">
+        <strong>AI 阅卷</strong>
+        <el-tag size="small" :type="aiCorrectTag" effect="light" round>
+          {{ aiScore != null ? `${aiScore} 分` : (aiCorrectLabel) }}
+        </el-tag>
+      </p>
+      <p v-if="aiFeedback" class="ai-feedback">
+        <strong>评语</strong>{{ aiFeedback }}
+      </p>
       <p v-if="question.type !== 'short'">
         <strong>正确答案</strong>
         <template v-if="question.type === 'fill'">{{ fillCorrectText }}</template>
@@ -82,6 +91,9 @@ const props = defineProps({
   question: { type: Object, required: true },
   selected: { type: String, default: '' },
   showResult: { type: Boolean, default: false },
+  gradedBy: { type: String, default: '' },
+  aiFeedback: { type: String, default: '' },
+  aiScore: { type: Number, default: null },
 })
 
 const emit = defineEmits(['select'])
@@ -99,6 +111,16 @@ const fillAnswerJson = computed(() => {
 const fillCorrectText = computed(() => {
   const p = parseFillAnswer(props.question.answer)
   return p.blanks.map((b, i) => `${b.label || `填空${b.index || i + 1}`}: ${b.answer}`).join('； ')
+})
+
+const aiCorrectLabel = computed(() => {
+  if (props.aiScore != null) return props.aiScore >= 60 ? '判定正确' : '判定错误'
+  return '已阅卷'
+})
+
+const aiCorrectTag = computed(() => {
+  if (props.aiScore == null) return 'info'
+  return props.aiScore >= 60 ? 'success' : 'danger'
 })
 
 const displayAnswer = computed(() => {
@@ -257,5 +279,13 @@ function onFillUpdate(json) {
 }
 .result strong {
   margin-right: 8px;
+}
+.ai-grade {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-feedback {
+  color: var(--app-text-secondary);
 }
 </style>

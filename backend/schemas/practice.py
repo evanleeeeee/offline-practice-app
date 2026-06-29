@@ -29,4 +29,7 @@ class PracticeResultOut(BaseModel):
     is_correct: bool | None
     correct_answer: str
     analysis: str | None
+    graded_by: str | None = None
+    ai_feedback: str | None = None
+    ai_score: int | None = None
     session: PracticeSessionOut

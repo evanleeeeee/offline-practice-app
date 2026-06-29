@@ -4,7 +4,12 @@
         <span class="progress-pill">第 {{ index + 1 }} / {{ questions.length }} 题</span>
         <span class="score-pill">正确 {{ correctCount }}</span>
       </div>
-      <QuestionRenderer :question="current" :selected="selected" :show-result="showResult" @select="onSelect" />
+      <QuestionRenderer
+        :question="current"
+        :selected="selected"
+        :show-result="showResult"
+        @select="onSelect"
+      />
       <div class="actions">
         <el-button v-if="!showResult" type="primary" :disabled="!canSubmit" @click="submit">提交</el-button>
         <el-button v-else type="primary" @click="next">下一题</el-button>
@@ -24,7 +29,6 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { submitPracticeAnswer } from '@/api'
 import QuestionRenderer from '@/components/QuestionRenderer.vue'
-import { collectFillBlankNodes } from '@/utils/tiptap'
 
 const route = useRoute()
 const sessionId = route.params.sessionId
@@ -35,37 +39,27 @@ const showResult = ref(false)
 const correctCount = ref(0)
 const current = computed(() => questions.value[index.value])
 
-const canSubmit = computed(() => {
-  const q = current.value
-  const sel = selected.value
-  if (!q || !sel) return false
-  if (q.type === 'fill') {
-    try {
-      const values = JSON.parse(sel)
-      const blanks = collectFillBlankNodes(q.stem)
-      return blanks.length > 0 && blanks.every((b) => String(values[b.id] || '').trim())
-    } catch {
-      return false
-    }
-  }
-  if (q.type === 'short') return String(sel).trim().length > 0
-  return !!sel
-})
+const canSubmit = computed(() => !!current.value && !!selected.value)
 
 function onSelect(val) {
   if (!showResult.value) selected.value = val
 }
 
 async function submit() {
-  const { data } = await submitPracticeAnswer(sessionId, { question_id: current.value.id, user_answer: selected.value })
-  showResult.value = true
-  if (data.is_correct === null) {
-    ElMessage.info('已提交，请对照参考答案')
-  } else if (data.is_correct) {
-    correctCount.value++
-    ElMessage.success('回答正确')
-  } else {
-    ElMessage.error('回答错误')
+  try {
+    const { data } = await submitPracticeAnswer(sessionId, {
+      question_id: current.value.id,
+      user_answer: selected.value,
+    })
+    showResult.value = true
+    if (data.is_correct) {
+      correctCount.value++
+      ElMessage.success('回答正确')
+    } else {
+      ElMessage.error('回答错误')
+    }
+  } catch (e) {
+    ElMessage.error(e.response?.data?.detail || '提交失败，请重试')
   }
 }
 

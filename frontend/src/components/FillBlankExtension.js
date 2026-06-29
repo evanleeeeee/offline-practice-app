@@ -26,6 +26,7 @@ export const FillBlank = Node.create({
       mergeAttributes(HTMLAttributes, {
         'data-fill-blank': node.attrs.id || '',
         class: 'fill-blank-tag',
+        'data-label': node.attrs.label || '填空',
       }),
       node.attrs.label || '填空',
     ]
@@ -35,17 +36,24 @@ export const FillBlank = Node.create({
     return {
       insertFillBlank:
         () =>
-        ({ chain, editor }) => {
+        ({ chain, editor, state }) => {
           const existing = []
           editor.state.doc.descendants((node) => {
             if (node.type.name === 'fillBlank') existing.push(node.attrs.index || 0)
           })
           const index = (existing.length ? Math.max(...existing) : 0) + 1
           const id = `blank-${uuidv4().slice(0, 8)}`
+          const attrs = { id, index, label: `填空${index}` }
+          const { $from } = state.selection
+          if ($from.parent.type.name === 'codeBlock') {
+            return chain()
+              .insertContent({ type: 'fillBlank', attrs })
+              .run()
+          }
           return chain()
             .insertContent({
               type: 'fillBlank',
-              attrs: { id, index, label: `填空${index}` },
+              attrs,
             })
             .run()
         },

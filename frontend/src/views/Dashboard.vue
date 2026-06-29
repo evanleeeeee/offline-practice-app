@@ -44,11 +44,10 @@ const cards = ref([
 ])
 
 const links = [
-  { path: '/import', title: '导入题库', desc: 'Excel 批量导入', icon: 'Upload' },
-  { path: '/practice', title: '自由刷题', desc: '即时解析练习', icon: 'EditPen' },
+  { path: '/questions', title: '题库管理', desc: '导入、新增与维护题目', icon: 'Document' },
+  { path: '/practice', title: '自由刷题', desc: '客观题即时练习', icon: 'EditPen' },
   { path: '/exams', title: '模拟考试', desc: '限时检验', icon: 'Timer' },
   { path: '/wrong-book', title: '错题本', desc: '巩固薄弱', icon: 'Warning' },
-  { path: '/questions', title: '题库管理', desc: '增删改查', icon: 'Document' },
   { path: '/statistics', title: '数据统计', desc: '学习分析', icon: 'DataAnalysis' },
 ]
 

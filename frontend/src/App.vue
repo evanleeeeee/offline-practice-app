@@ -57,22 +57,22 @@ const navItems = [
   { index: '/', label: '首页', icon: 'HomeFilled' },
   { index: '/questions', label: '题库', icon: 'Document' },
   { index: '/taxonomy', label: '科目章节', icon: 'FolderOpened' },
-  { index: '/import', label: '导入', icon: 'Upload' },
   { index: '/practice', label: '自由刷题', icon: 'EditPen' },
   { index: '/exams', label: '模拟考试', icon: 'Timer' },
   { index: '/wrong-book', label: '错题本', icon: 'Warning' },
   { index: '/statistics', label: '统计', icon: 'DataAnalysis' },
+  { index: '/settings', label: '设置', icon: 'Setting' },
 ]
 
 const meta = {
   '/': { title: '学习总览', desc: '查看进度，快速进入练习与考试' },
-  '/questions': { title: '题库管理', desc: '浏览、筛选与维护题目' },
+  '/questions': { title: '题库管理', desc: '浏览、筛选、导入与维护题目' },
   '/taxonomy': { title: '科目章节', desc: '配置科目与多级章节树' },
-  '/import': { title: '导入题库', desc: 'Excel 批量导入，预览后确认入库' },
-  '/practice': { title: '自由刷题', desc: '按章节随机练习，即时查看解析' },
+  '/practice': { title: '自由刷题', desc: '随机练习单选、多选、判断题，即时自动判分' },
   '/exams': { title: '模拟考试', desc: '限时组卷，检验阶段性成果' },
   '/wrong-book': { title: '错题本', desc: '集中复习薄弱题目' },
   '/statistics': { title: '数据统计', desc: '正确率、趋势与薄弱章节' },
+  '/settings': { title: '系统设置', desc: '配置 AI 阅卷与模型 API' },
 }
 
 const activeMenu = computed(() => {
@@ -96,7 +96,7 @@ const pageTitle = computed(() => {
 const pageDesc = computed(() => {
   if (route.path.startsWith('/questions/new')) return '手动录入单道题目'
   if (route.path.includes('/edit')) return '修改题干、选项与解析'
-  if (route.path.startsWith('/practice/') && route.params.sessionId) return '专注作答，可随时查看解析'
+  if (route.path.startsWith('/practice/') && route.params.sessionId) return '单选/多选/判断练习，提交后即时判分'
   if (route.path.includes('/take')) return '注意倒计时，交卷后自动判分'
   if (route.path.includes('/result')) return '回顾得分与错题'
   return meta[activeMenu.value]?.desc || ''

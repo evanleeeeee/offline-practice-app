@@ -35,11 +35,27 @@ const emit = defineEmits(['update:modelValue', 'fill-blanks-change'])
 
 const fileInput = ref(null)
 
+async function promptFormula(initialLatex = '') {
+  try {
+    const isEdit = !!initialLatex
+    const { value } = await ElMessageBox.prompt('输入 LaTeX 公式', isEdit ? '编辑公式' : '插入公式', {
+      inputPlaceholder: '例如 E=mc^2 或 \\frac{a}{b}',
+      inputValue: initialLatex,
+      confirmButtonText: isEdit ? '保存' : '插入',
+    })
+    const trimmed = value?.trim()
+    return trimmed || null
+  } catch {
+    return null
+  }
+}
+
 const editor = useEditor({
   content: parseDoc(props.modelValue),
   extensions: buildTiptapExtensions({
     placeholder: props.placeholder,
     enableFillBlank: true,
+    onMathEdit: promptFormula,
   }),
   editable: !props.disabled,
   onUpdate: ({ editor: ed }) => {
@@ -65,14 +81,15 @@ function insertCodeBlock() {
 }
 
 async function insertFormula() {
-  try {
-    const { value } = await ElMessageBox.prompt('输入 LaTeX 公式', '插入公式', {
-      inputPlaceholder: '例如 E=mc^2 或 \\frac{a}{b}',
-      confirmButtonText: '插入',
-    })
-    if (value?.trim()) editor.value?.chain().focus().insertMath(value.trim()).run()
-  } catch {
-    /* cancelled */
+  const ed = editor.value
+  if (!ed) return
+  const selectedLatex = ed.isActive('mathInline') ? ed.getAttributes('mathInline').latex : ''
+  const latex = await promptFormula(selectedLatex || '')
+  if (!latex) return
+  if (selectedLatex) {
+    ed.chain().focus().updateAttributes('mathInline', { latex }).run()
+  } else {
+    ed.chain().focus().insertMath(latex).run()
   }
 }
 
@@ -156,11 +173,33 @@ onBeforeUnmount(() => editor.value?.destroy())
   border: 1px dashed #0d9488;
   user-select: none;
 }
+.rte-body :deep(.code-block-pre .fill-blank-tag) {
+  padding: 0 6px;
+  margin: 0 1px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: baseline;
+  background: rgba(45, 212, 191, 0.15);
+  color: #5eead4;
+  border: 1px dashed #2dd4bf;
+}
 .rte-body :deep(.math-inline) {
   display: inline-block;
   padding: 0 4px;
   margin: 0 2px;
   vertical-align: middle;
+  border-radius: 4px;
+  transition: outline-color 0.15s ease;
+}
+.rte:not(.disabled) .rte-body :deep(.math-inline) {
+  cursor: pointer;
+}
+.rte:not(.disabled) .rte-body :deep(.math-inline:hover) {
+  outline: 1px dashed var(--app-accent, #0d9488);
+}
+.rte:not(.disabled) .rte-body :deep(.ProseMirror-selectednode.math-inline) {
+  outline: 2px solid var(--app-accent, #0d9488);
 }
 .rte-body :deep(.ProseMirror img) {
   max-width: 100%;

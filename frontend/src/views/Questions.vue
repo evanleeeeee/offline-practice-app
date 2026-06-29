@@ -12,6 +12,7 @@
         </el-select>
         <el-input v-model="filters.keyword" placeholder="搜索题干" clearable style="width: 200px" @keyup.enter="load" />
         <el-button type="primary" @click="load">搜索</el-button>
+        <el-button @click="importVisible = true">导入题目</el-button>
         <el-button type="success" @click="$router.push('/questions/new')">新增题目</el-button>
       </div>
       <el-table :data="items" v-loading="loading" stripe>
@@ -43,6 +44,7 @@
         :page-size="pageSize"
         @current-change="load"
       />
+      <QuestionImportDialog v-model="importVisible" @imported="load" />
   </div>
 </template>
 
@@ -50,6 +52,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { deleteQuestion, getQuestions, getSubjects } from '@/api'
+import QuestionImportDialog from '@/components/QuestionImportDialog.vue'
 import StemPreview from '@/components/StemPreview.vue'
 
 const subjects = ref([])
@@ -58,6 +61,7 @@ const total = ref(0)
 const page = ref(1)
 const pageSize = 20
 const loading = ref(false)
+const importVisible = ref(false)
 const filters = reactive({ subject_id: null, qtype: null, difficulty: null, keyword: '' })
 const types = [
   { value: 'single', label: '单选' }, { value: 'multiple', label: '多选' },

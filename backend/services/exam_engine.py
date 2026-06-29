@@ -1,6 +1,7 @@
 import json
 import random
 import re
+from dataclasses import dataclass
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -11,7 +12,17 @@ from backend.models.exam import ExamAnswer, ExamRecord
 from backend.models.practice import PracticeAnswer, PracticeSession
 from backend.models.question import Question
 from backend.models.wrong_book import WrongQuestion
+from backend.services.ai_grading_service import grade_with_ai
 from backend.services.constants import normalize_judge_answer
+from backend.services.settings_service import get_or_create_settings
+
+
+@dataclass
+class GradingResult:
+    is_correct: bool | None
+    graded_by: str
+    ai_feedback: str | None = None
+    ai_score: int | None = None
 
 
 def _correct_labels_from_options(question: Question) -> list[str]:
@@ -27,7 +38,7 @@ def _resolve_choice_answer(question: Question) -> str:
     return labels[0]
 
 
-def _resolve_choice_answer(question: Question) -> str:
+def _check_fill_answer(correct_raw: str, user_raw: str) -> bool:
     user_raw = user_raw.strip()
     try:
         correct_data = json.loads(correct_raw)
@@ -91,6 +102,54 @@ def check_answer(question: Question, user_answer: str | None) -> bool | None:
     return user.upper() == question.answer.strip().upper()
 
 
+def grade_answer(
+    db: Session, question: Question, user_answer: str | None, *, use_ai: bool = True
+) -> GradingResult:
+    rule_result = check_answer(question, user_answer)
+
+    if question.type not in ("fill", "short"):
+        return GradingResult(is_correct=rule_result, graded_by="rule")
+
+    if not use_ai:
+        if question.type == "short":
+            return GradingResult(is_correct=None, graded_by="manual")
+        return GradingResult(is_correct=rule_result, graded_by="rule")
+
+    settings = get_or_create_settings(db)
+    if not settings.ai_grading_enabled:
+        if question.type == "short":
+            return GradingResult(is_correct=None, graded_by="manual")
+        return GradingResult(is_correct=rule_result, graded_by="rule")
+
+    if question.type == "fill" and rule_result is True:
+        return GradingResult(is_correct=True, graded_by="rule")
+
+    if not (settings.ai_api_key or "").strip():
+        if question.type == "short":
+            return GradingResult(is_correct=None, graded_by="manual", ai_feedback="未配置 API Key，请对照参考答案")
+        return GradingResult(is_correct=rule_result, graded_by="rule")
+
+    try:
+        ai = grade_with_ai(question, user_answer or "", settings)
+        return GradingResult(
+            is_correct=ai.is_correct,
+            graded_by="ai",
+            ai_feedback=ai.feedback,
+            ai_score=ai.score,
+        )
+    except ValueError as exc:
+        if question.type == "short":
+            return GradingResult(is_correct=None, graded_by="manual", ai_feedback=str(exc))
+        return GradingResult(
+            is_correct=rule_result,
+            graded_by="rule",
+            ai_feedback=f"AI 阅卷失败，已使用规则判分：{exc}",
+        )
+
+
+PRACTICE_QUESTION_TYPES = ("single", "multiple", "judge")
+
+
 def pick_random_questions(
     db: Session,
     count: int,
@@ -99,6 +158,7 @@ def pick_random_questions(
     qtype: str | None = None,
     difficulty: int | None = None,
     question_ids: list[int] | None = None,
+    types: tuple[str, ...] | list[str] | None = None,
 ) -> list[Question]:
     stmt = select(Question)
     if question_ids:
@@ -109,7 +169,9 @@ def pick_random_questions(
         elif subject_id:
             cat_ids = select(Category.id).where(Category.subject_id == subject_id)
             stmt = stmt.where(Question.category_id.in_(cat_ids))
-        if qtype:
+        if types:
+            stmt = stmt.where(Question.type.in_(types))
+        elif qtype:
             stmt = stmt.where(Question.type == qtype)
         if difficulty:
             stmt = stmt.where(Question.difficulty == difficulty)
@@ -150,14 +212,19 @@ def start_practice_session(
     count: int,
 ) -> tuple[PracticeSession, list[Question]]:
     questions = pick_random_questions(
-        db, count, subject_id, category_id, qtype, difficulty
+        db,
+        count,
+        subject_id,
+        category_id,
+        difficulty=difficulty,
+        types=PRACTICE_QUESTION_TYPES,
     )
     session = PracticeSession(
         mode="free",
         filters={
             "subject_id": subject_id,
             "category_id": category_id,
-            "type": qtype,
+            "types": list(PRACTICE_QUESTION_TYPES),
             "difficulty": difficulty,
             "count": count,
         },
@@ -171,7 +238,7 @@ def start_practice_session(
 
 def submit_practice_answer(
     db: Session, session_id: int, question_id: int, user_answer: str
-) -> tuple[bool | None, Question]:
+) -> tuple[GradingResult, Question]:
     session = db.get(PracticeSession, session_id)
     question = db.scalar(
         select(Question).options(selectinload(Question.options)).where(Question.id == question_id)
@@ -179,19 +246,19 @@ def submit_practice_answer(
     if not session or not question:
         raise ValueError("会话或题目不存在")
 
-    is_correct = check_answer(question, user_answer)
+    is_correct = grade_answer(db, question, user_answer)
     db.add(
         PracticeAnswer(
             session_id=session_id,
             question_id=question_id,
             user_answer=user_answer,
-            is_correct=is_correct,
+            is_correct=is_correct.is_correct,
         )
     )
-    if is_correct:
+    if is_correct.is_correct:
         session.correct_count += 1
-    if is_correct is not None:
-        record_wrong(db, question_id, is_correct)
+    if is_correct.is_correct is not None:
+        record_wrong(db, question_id, is_correct.is_correct)
     db.commit()
     db.refresh(session)
     return is_correct, question
@@ -251,12 +318,12 @@ def submit_exam(db: Session, record_id: int, answers: list[dict]) -> ExamRecord:
         ea.is_marked = payload.get("is_marked", False)
         ea.time_spent_sec = payload.get("time_spent_sec")
         if question:
-            is_correct = check_answer(question, user_answer)
-            ea.is_correct = is_correct
-            if is_correct:
+            graded = grade_answer(db, question, user_answer, use_ai=False)
+            ea.is_correct = graded.is_correct
+            if graded.is_correct:
                 correct += 1
-            if is_correct is not None:
-                record_wrong(db, ea.question_id, bool(is_correct))
+            if graded.is_correct is not None:
+                record_wrong(db, ea.question_id, bool(graded.is_correct))
 
     record.correct_count = correct
     record.score = round(correct / record.total_count * 100, 1) if record.total_count else 0
